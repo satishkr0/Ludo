@@ -51,4 +51,38 @@ cv.onclick=e=>{if(!S||!S.legal.length)return;const r=cv.getBoundingClientRect(),
  let best=null,d=40;
  for(const t of S.legal){const q=pos(S.you,t,S.tokens[S.you][t]),h=Math.hypot(q[1]*U+20-px,q[0]*U+8-py);if(h<d){d=h;best=t;}}
  if(best!==null)send({type:'move',t:best});};
+ <style>
+body{background:repeating-linear-gradient(45deg,#0b3d78 0 40px,#10498c 40px 80px);min-height:100vh}
+#roll{display:none}
+#bar{display:flex;align-items:center;justify-content:space-between;max-width:600px;margin:14px auto;width:96vw;background:#0650b0;border:3px solid #ffcc22;border-radius:12px;padding:8px 0}
+.pl{width:36%;font:bold 20px sans-serif;color:#ffc400;overflow:hidden}
+.pl i{display:block;width:26px;height:26px;margin:0 auto 6px;border:6px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+#dice{width:74px;height:74px;box-sizing:border-box;padding:9px;border-radius:16px;background:#fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;border:5px solid #999}
+#dice b{width:13px;height:13px;border-radius:50%;background:#111}
+#dice.go{animation:spin .6s linear}
+@keyframes spin{to{transform:rotate(720deg)}}
+</style>
+<script>
+const bar=document.createElement('div');bar.id='bar';
+bar.innerHTML='<div class="pl"><i id="p1"></i><span>You</span></div><div id="dice"></div><div class="pl"><i id="p2"></i><span id="n2"></span></div>';
+$('c').after(bar);
+const DOTS={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function face(n){$('dice').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>DOTS[n].includes(i)?'<b></b>':'<span></span>').join('');}
+let last=null,val=6,rolling=false;face(6);
+$('dice').onclick=()=>$('roll').click();
+const oldDraw=draw;
+draw=function(){
+ oldDraw();
+ $('p1').style.background=COL[S.you];
+ $('p2').style.background=COL[S.turn];
+ $('n2').textContent=S.started?(S.turn===S.you?'Your turn':S.names[S.turn]):'Waiting';
+ $('dice').style.borderColor=$('roll').disabled?'#999':'#ffcc22';
+ if(S.roll){val=S.roll;
+  if(!last){rolling=true;$('dice').classList.add('go');
+   const a=setInterval(()=>face(1+Math.floor(Math.random()*6)),80);
+   setTimeout(()=>{clearInterval(a);rolling=false;$('dice').classList.remove('go');face(val);},600);}}
+ if(!rolling)face(val);
+ last=S.roll;
+};
+</script>
 </script></body></html>
