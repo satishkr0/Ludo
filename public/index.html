@@ -1,4 +1,5 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
 <style>body{font-family:sans-serif;text-align:center;margin:0;background:#222;color:#fff}
 canvas{width:96vw;max-width:600px;background:#fff;touch-action:manipulation}
 button,input{font-size:18px;padding:8px;margin:4px}</style></head><body>
@@ -16,8 +17,8 @@ const colCell=(c,i)=>[[7,1+i],[1+i,7],[7,13-i],[13-i,7]][c];
 function pos(c,t,p){ if(p===-1)return base[c][t]; if(p<=50)return track[(c*13+p)%52]; if(p<56)return colCell(c,p-51); return [7,7]; }
 let ws,S=null,cv=document.getElementById('c'),x=cv.getContext('2d'),U=40;
 function join(){const p=location.protocol==='https:'?'wss':'ws';ws=new WebSocket(p+'://'+location.host);
- ws.onopen=()=>send({type:'join',name:name.value,room:room.value});
- ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.error)return alert(d.error);S=d;lobby.style.display='none';game.style.display='block';draw();};}
+ ws.onopen=()=>send({type:'join',name:document.getElementById('name').value,room:document.getElementById('room').value});
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.error)return alert(d.error);S=d;document.getElementById('lobby').style.display='none';document.getElementById('game').style.display='block';draw();};}
 function send(o){ws.send(JSON.stringify(o));}
 function draw(){
  x.clearRect(0,0,600,600);
@@ -31,9 +32,9 @@ function draw(){
   const o=(cnt[k]-1)*5;x.beginPath();x.arc(q[1]*U+U/2+o,q[0]*U+U/2-o,15,0,7);x.fillStyle=COL[c];x.fill();
   x.lineWidth=(c===S.you&&S.legal.includes(t))?4:1;x.strokeStyle=x.lineWidth>1?'#000':'#fff';x.stroke();x.lineWidth=1;}));
  let t=S.winner!==null?'🏆 '+N[S.winner]+' won!':(!S.started?'Waiting... players: '+S.names.filter(Boolean).join(', '):'Turn: '+N[S.turn]+' ('+S.names[S.turn]+')');
- info.innerHTML='You are <b style="color:'+COL[S.you]+'">'+N[S.you]+'</b><br>'+t+'<br>'+(S.roll?'🎲 '+S.roll:'')+' '+(S.msg||'');
- roll.disabled=!(S.started&&S.turn===S.you&&!S.roll&&S.winner===null);
- start.style.display=S.started?'none':'inline';
+ document.getElementById('info').innerHTML='You are <b style="color:'+COL[S.you]+'">'+N[S.you]+'</b><br>'+t+'<br>'+(S.roll?'🎲 '+S.roll:'')+' '+(S.msg||'');
+ document.getElementById('roll').disabled=!(S.started&&S.turn===S.you&&!S.roll&&S.winner===null);
+ document.getElementById('start').style.display=S.started?'none':'inline';
 }
 cv.onclick=e=>{if(!S||!S.legal.length)return;const r=cv.getBoundingClientRect(),f=600/r.width;
  const px=(e.clientX-r.left)*f,py=(e.clientY-r.top)*f;
